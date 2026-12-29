@@ -25,6 +25,20 @@ def kit():
     return im
 
 
+def kit_chico(n):
+    """El mismo dibujo para tamaños pequeños: más grande, sin la ranura y con los bordes en píxeles enteros."""
+    p = N / n
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    en = lambda x: round(x * n / 24) * p      # medidas pensadas para 24 píxeles
+    d.rounded_rectangle((0, 0, N - 1, N - 1), N * .2, fill=AZUL)
+    medio, palo = N / 2, max(2, 2 * round(n / 16)) * p / 2 + (n % 2) * p / 2
+    d.rectangle((medio - palo, en(3), medio + palo - 1, en(9)), fill=CLARO)
+    d.polygon([(medio - en(5.5), en(8)), (medio + en(5.5), en(8)), (medio, en(8) + en(5.5))], fill=CLARO)
+    d.rectangle((en(4), en(15), N - en(4) - 1, en(20) - 1), fill=CLARO)
+    return im
+
+
 def visual():
     im, d = lienzo("#23457f")
     for x in (170, 342):
@@ -109,5 +123,7 @@ for e in (100, 125, 150, 200):
     for nombre, d in BOTONES.items():
         boton(e, **d).save(Path("iconos") / str(e) / f"{nombre}.png", optimize=True)
     guardar(kit(), "kit", 56, e)
-kit().resize((256, 256), Image.LANCZOS).save("icono.ico", sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])
+lados = (256, 128, 64, 48, 40, 36, 32, 30, 24, 20, 16)
+todos = [(kit() if n >= 48 else kit_chico(n)).resize((n, n), Image.LANCZOS) for n in lados]
+todos[0].save("icono.ico", append_images=todos[1:], sizes=[(n, n) for n in lados])
 print(len(propios), "iconos")

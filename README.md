@@ -106,6 +106,8 @@ Solo son obligatorios `nombre`, `grupo`, `tipo` y `origen`. Con `config`, el kit
 
 Cada versión la prueba, la fabrica y la publica **GitHub Actions** a partir de este código ([publicar.yml](.github/workflows/publicar.yml)). Lo que cambia en cada una está en [docs/versiones](docs/versiones).
 
+Y si te interesa el porqué, **[De la 1.0 a hoy](docs/HISTORIA.md)** cuenta qué no funcionaba en cada versión y cómo se resolvió, con capturas.
+
 ## Cómo se hizo
 
 Idea, diseño de la experiencia, pruebas y decisiones: **Juan Carballo Díaz**.

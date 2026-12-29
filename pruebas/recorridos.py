@@ -6,7 +6,7 @@ R = Path(__file__).parent.parent; sys.path.insert(0, str(R)); sys.path.insert(0,
 ctypes.windll.shcore.SetProcessDpiAwareness(1)
 l = importlib.machinery.SourceFileLoader("v", str(R / "KitWindows.pyw")); m = importlib.util.module_from_spec(importlib.util.spec_from_loader("v", l)); l.exec_module(m)
 D = S / "recorrido"; shutil.rmtree(D, ignore_errors=True); D.mkdir()
-v = m.Ventana(); v.update(); v.k.datos = D; v.ajustes.carpeta = D / "ajustes"; v.guardados = {}; mal = 0
+v = m.Ventana(); v.state("normal"); v.update(); v.k.datos = D; v.ajustes.carpeta = D / "ajustes"; v.guardados = {}; mal = 0
 def ok(c, q):
     global mal; mal += not c; print("OK   " if c else "MAL  ", q)
 def ventana():

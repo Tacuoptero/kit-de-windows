@@ -5,7 +5,7 @@ from PIL import ImageGrab
 R = Path(__file__).parent.parent; sys.path.insert(0, str(R)); sys.path.insert(0, str(R / "pruebas")); from copia import copia; KIT = copia(sys.argv[2] if len(sys.argv) > 2 else R / "mi kit"); S = Path(sys.argv[1]); sys.argv = ["x", str(KIT)]
 ctypes.windll.shcore.SetProcessDpiAwareness(1)
 l = importlib.machinery.SourceFileLoader("v", str(R / "KitWindows.pyw")); m = importlib.util.module_from_spec(importlib.util.spec_from_loader("v", l)); l.exec_module(m)
-v = m.Ventana(); v.update(); time.sleep(.3); v.update()
+v = m.Ventana(); v.state("normal"); v.update(); time.sleep(.3); v.update()
 def foto(n):
     v.attributes("-topmost", 1); v.lift(); v.update(); time.sleep(.3); v.update()
     x, y = v.winfo_rootx(), v.winfo_rooty(); ImageGrab.grab((x, y - 32, x + v.winfo_width(), y + v.winfo_height()), all_screens=True).save(S / f"{n}.png")

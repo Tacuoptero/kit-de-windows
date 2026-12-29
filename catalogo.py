@@ -1,6 +1,6 @@
 """Escribe programas.json: la lista con la que empieza un kit nuevo. Después, cada uno añade y quita desde la ventana."""
 import json
-B, S, M, R = "Lo básico", "Sistema", "Música, vídeo e imagen", "Red"
+B, N, S, M, R = "Lo básico", "Navegadores", "Sistema", "Música, vídeo e imagen", "Red"
 def p(nombre, grupo, tipo, origen, uso, explica, consejo="", web="", detectar="", portable="", exe="", argumentos=""):
     return dict(nombre=nombre, grupo=grupo, tipo=tipo, origen=origen, uso=uso, explica=explica, consejo=consejo, web=web,
                 detectar=detectar, portable=portable, exe=exe, argumentos=argumentos)
@@ -28,6 +28,9 @@ L = [
  p("Python", B, "instalador", "Python.Python.3.14", "Para ejecutar scripts",
    "El lenguaje en el que están hechas muchas utilidades pequeñas y hace falta para ejecutar archivos .py. Los programas que ya vienen como .exe no lo necesitan.",
    "La casilla para añadirlo al PATH ya va marcada: déjala así.", "https://www.python.org", r"^Python (3\.14\.\d+)", argumentos="PrependPath=1"),
+ p("Brave", N, "instalador", "Brave.Brave", "Navegar sin anuncios ni rastreadores",
+   "Un navegador basado en el mismo motor que Chrome, así que las webs y las extensiones funcionan igual. Bloquea de serie los anuncios y a quien intenta seguirte de una web a otra.",
+   "Antes de reinstalar, apunta fuera del PC tu código de sincronización: con él recuperas marcadores y contraseñas.", "https://brave.com", r"^Brave$"),
  p("OOSU10", S, "portable", "OO-Software.ShutUp10", "Quitar publicidad y rastreo de Windows",
    "Reúne en una sola lista los ajustes de privacidad que Windows reparte por muchos sitios: telemetría, anuncios, sugerencias, Copilot… Cada uno se apaga con un interruptor.",
    "Crea el punto de restauración cuando lo ofrezca y aplica solo los recomendados. Pásalo otra vez tras una actualización grande de Windows.", "https://www.oo-software.com/shutup10"),

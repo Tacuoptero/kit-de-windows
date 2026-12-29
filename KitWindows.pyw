@@ -11,6 +11,7 @@ import tkinter as tk
 import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from itertools import combinations
 from pathlib import Path
 from tkinter import font as tkfont
 from tkinter import filedialog, messagebox, ttk
@@ -78,15 +79,15 @@ class Ventana(tk.Tk):
         self.construir()
         self.refrescar(marcar=True)
         self.elegir(self.orden[0])
-        ancho = min(self.px(1180), self.winfo_screenwidth() - 40)
-        self.update_idletasks()
-        alto = min(max(self.alto_lista, self.px(540)) + self.px(232), self.winfo_screenheight() - self.px(80))
+        ancho = min(self.px(1180), self.winfo_screenwidth() - 40)     # la medida que coge si se deja de maximizar
+        alto = min(self.px(800), self.winfo_screenheight() - self.px(80))
         self.geometry(f"{ancho}x{alto}+{(self.winfo_screenwidth() - ancho) // 2}"
                       f"+{max(0, (self.winfo_screenheight() - alto) // 2 - self.px(35))}")
         self.minsize(self.px(1080), self.px(690))
         self.protocol("WM_DELETE_WINDOW", self.cerrar)
         self.barra_oscura(self)
-        self.deiconify()
+        self.icono_nitido()
+        self.state("zoomed")
         self.lienzo.focus_set()
         self.after(100, self.atender)
         self.mirar_firmas()
@@ -106,6 +107,17 @@ class Ventana(tk.Tk):
         for atributo, valor in ((20, 1), (35, 0x26140A)):
             v = ctypes.c_int(valor)
             ctypes.windll.dwmapi.DwmSetWindowAttribute(marco, atributo, ctypes.byref(v), 4)
+
+    def icono_nitido(self):
+        """La barra de tareas encoge el icono grande y lo deja borroso: se le da ya a su tamaño."""
+        u = ctypes.WinDLL("user32")
+        u.LoadImageW.restype = ctypes.c_void_p
+        u.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_void_p]
+        marco = u.GetParent(self.winfo_id())
+        for cual, lado in ((0, 16), (1, 24)):
+            icono = u.LoadImageW(None, str(RECURSOS / "icono.ico"), 1, self.px(lado), self.px(lado), 0x10)
+            if icono:
+                u.SendMessageW(marco, 0x80, cual, icono)
 
     def px(self, n):
         return round(n * self.e)
@@ -219,6 +231,7 @@ class Ventana(tk.Tk):
         self.progreso = ttk.Progressbar(medio, mode="determinate")
 
         self.construir_ficha()
+        self.bind("<Configure>", lambda ev: ev.widget is self and self.ensanchar_ficha(ev.width))
 
         izquierda = self.marco(self)
         izquierda.pack(side="left", fill="both", expand=True)
@@ -254,26 +267,23 @@ class Ventana(tk.Tk):
         grupos = {}
         for p in self.k.programas:
             grupos.setdefault(p["grupo"], []).append(p["nombre"])
-        altos, cuantos, self.orden, self.titulos = [px(4), px(4)], 0, [], []
+        self.orden, self.grupos = [], []
         for nombre, programas in grupos.items():
-            col = int(cuantos + len(programas) / 2 > len(self.k.programas) / 2)     # cada grupo, en la mitad que le toca
-            cuantos += len(programas)
-            self.titulos.append((col, t.create_text(0, altos[col] + px(27), text=nombre, anchor="w", fill=C["claro"],
-                                                    font=(FUERTE, 11))))
-            altos[col] += px(42)
+            self.grupos.append((t.create_text(0, 0, text=nombre, anchor="w", fill=C["claro"], font=(FUERTE, 11)), programas))
             for n in programas:
-                y, medio = altos[col], altos[col] + px(18)
                 self.filas[n] = dict(
-                    col=col, y=y, fondo=t.create_rectangle(0, 0, 0, 0, fill=C["fondo"], outline=C["fondo"]),
-                    casilla=t.create_image(0, medio, image=self.dibujo("casilla_0"), anchor="w"),
-                    icono=t.create_image(0, medio, image=self.dibujo(n), anchor="w"),
-                    nombre=t.create_text(0, medio, text=n, anchor="w", fill=C["texto"], font=(FUENTE, 10)),
-                    estado=t.create_text(0, medio, anchor="e", fill=C["sec"], font=(FUENTE, 9)))
+                    x=0, y=0, fondo=t.create_rectangle(0, 0, 0, 0, fill=C["fondo"], outline=C["fondo"]),
+                    casilla=t.create_image(0, 0, image=self.dibujo("casilla_0"), anchor="w"),
+                    icono=t.create_image(0, 0, image=self.dibujo(n), anchor="w"),
+                    nombre=t.create_text(0, 0, text=self.corto(n), anchor="w", fill=C["texto"], font=(FUENTE, 10)),
+                    estado=t.create_text(0, 0, anchor="e", fill=C["sec"], font=(FUENTE, 9)))
                 self.marcas.setdefault(n, False)
                 self.orden.append(n)
-                altos[col] += px(36)
-        self.alto_lista, self.encima, self.ancho_col = max(altos) + px(10), None, 0
-        t.configure(scrollregion=(0, 0, 1, self.alto_lista))
+        # Una fila mide lo justo para el nombre más largo y el estado más largo.
+        letra, chica = tkfont.Font(root=self, family=FUENTE, size=10), tkfont.Font(root=self, family=FUENTE, size=9)
+        self.ancho_fila = (px(76 + 18 + 22) + max(letra.measure(self.corto(n)) for n in self.orden)
+                           + chica.measure("No ha podido ser"))
+        self.alto_lista, self.encima, self.reparto, self.alto_fila = px(600), None, None, px(34)
         t.bind("<Configure>", self.colocar)
         t.bind("<Motion>", lambda ev: self.pasar(self.en_que_fila(ev)[0]))
         t.bind("<Leave>", lambda ev: self.pasar(None))
@@ -300,38 +310,59 @@ class Ventana(tk.Tk):
         self.elegir(antes if antes in self.por_nombre else self.orden[0])
         self.lienzo.focus_set()
 
-    def colocar(self, ev):
-        """Al cambiar el tamaño solo se mueve lo que depende del ancho."""
+    @staticmethod
+    def corto(n):
+        return n if len(n) < 27 else n[:25] + "…"
+
+    def repartir(self, columnas):
+        """Los grupos en columnas, en su orden y lo más igualadas que se pueda: [[grupo, …], …]."""
+        pesa = [len(programas) + 1.3 for _, programas in self.grupos]
+        cortes = min(combinations(range(1, len(pesa)), columnas - 1),
+                     key=lambda c: max(sum(pesa[a:b]) for a, b in zip((0, *c), (*c, len(pesa)))))
+        return [self.grupos[a:b] for a, b in zip((0, *cortes), (*cortes, len(pesa)))]
+
+    def colocar(self, ev=None):
+        """Reparte la lista en las columnas que quepan. Si al cambiar de tamaño no cambia el reparto, no se mueve nada."""
         px, t = self.px, self.lienzo
-        hay_barra = self.alto_lista > ev.height
+        ancho, alto = (ev.width, ev.height) if ev else (t.winfo_width(), t.winfo_height())
+        margen, util = px(16), ancho - px(32)
+        n = max(1, min(4, len(self.grupos), util // self.ancho_fila))
+        aire = min((util - n * self.ancho_fila) // n, px(56)) // px(8) * px(8)
+        reparto = n, max(aire, 0)
+        if reparto != self.reparto:
+            self.reparto = reparto
+            altos = []
+            for i, grupos in enumerate(self.repartir(n)):
+                x, y = margen + i * (self.ancho_fila + reparto[1]), px(4)
+                for titulo, programas in grupos:
+                    t.coords(titulo, x + px(12), y + px(24))
+                    y += px(40)
+                    for p in programas:
+                        f, medio = self.filas[p], y + self.alto_fila // 2
+                        f["x"], f["y"] = x, y
+                        t.coords(f["fondo"], x, y, x + self.ancho_fila, y + self.alto_fila - 1)
+                        t.coords(f["casilla"], x + px(12), medio)
+                        t.coords(f["icono"], x + px(41), medio)
+                        t.coords(f["nombre"], x + px(76), medio)
+                        t.coords(f["estado"], x + self.ancho_fila - px(18), medio)
+                        y += self.alto_fila
+                altos.append(y)
+            self.alto_lista = max(altos) + px(10)
+            t.configure(scrollregion=(0, 0, 1, self.alto_lista))
+        hay_barra = self.alto_lista > alto
         if hay_barra != bool(self.barra.winfo_manager()):
             if hay_barra:
                 self.barra.place(in_=t, relx=1, rely=0, relheight=1, anchor="ne")
             else:
                 self.barra.place_forget()
-        ancho = (ev.width - px(32) - px(6)) // 2
-        if ancho == self.ancho_col:
-            return
-        self.ancho_col = ancho
-        for col, texto in self.titulos:
-            t.coords(texto, px(28) + col * ancho, t.coords(texto)[1])
-        for f in self.filas.values():
-            x, y, medio = px(16) + f["col"] * ancho, f["y"], f["y"] + px(18)
-            t.coords(f["fondo"], x, y, x + ancho - px(6), y + px(35))
-            t.coords(f["casilla"], x + px(12), medio)
-            t.coords(f["icono"], x + px(41), medio)
-            t.coords(f["nombre"], x + px(76), medio)
-            t.coords(f["estado"], x + ancho - px(18), medio)
+                t.yview_moveto(0)
 
     def en_que_fila(self, ev):
         """(programa, si está sobre su casilla) de donde está el ratón."""
-        x, y = self.lienzo.canvasx(ev.x) - self.px(16), self.lienzo.canvasy(ev.y)
-        col = int(x >= self.ancho_col)
-        x -= col * self.ancho_col
-        if 0 <= x < self.ancho_col - self.px(6):
-            for n, f in self.filas.items():
-                if f["col"] == col and f["y"] <= y < f["y"] + self.px(36):
-                    return n, x < self.px(38)
+        x, y = self.lienzo.canvasx(ev.x), self.lienzo.canvasy(ev.y)
+        for n, f in self.filas.items():
+            if f["x"] <= x < f["x"] + self.ancho_fila and f["y"] <= y < f["y"] + self.alto_fila:
+                return n, x - f["x"] < self.px(38)
         return None, False
 
     def pasar(self, n):
@@ -356,7 +387,7 @@ class Ventana(tk.Tk):
         self.ficha = f = self.marco(self, "ficha", padx=px(28), pady=px(24), width=px(400))
         f.pack(side="right", fill="y")
         f.pack_propagate(False)
-        ancho = px(344)
+        self.ancho_ficha, ancho = px(400), px(344)
         arriba = self.marco(f, "ficha")
         arriba.pack(fill="x")
         self.f_icono = self.etiqueta(arriba)
@@ -399,6 +430,16 @@ class Ventana(tk.Tk):
             o.bind("<space>", lambda ev, x=portable: self.poner_modo(x))
             self.opciones[portable] = (o, redondo, t, d)
 
+    def ensanchar_ficha(self, ancho):
+        """Con la ventana grande, la ficha también lo es: el texto respira y ocupa menos líneas."""
+        nuevo = self.px(520 if ancho >= self.px(1560) else 400)
+        if nuevo != self.ancho_ficha:
+            self.ancho_ficha = nuevo
+            self.ficha.configure(width=nuevo)
+            for w in (self.f_uso, self.f_explica, self.f_consejo, self.f_versiones, self.f_motivo, self.f_unico):
+                w.configure(wraplength=nuevo - self.px(56))
+            self.f_nombre.configure(wraplength=nuevo - self.px(140))
+
     def rueda(self, ev):
         if self.alto_lista > self.lienzo.winfo_height() and ev.widget.winfo_toplevel() is self:
             self.lienzo.yview_scroll(-round(ev.delta / 60), "units")
@@ -426,7 +467,7 @@ class Ventana(tk.Tk):
             n = self.orden[i]
             self.elegir(n)
             y = self.filas[n]["y"]
-            if y < self.lienzo.canvasy(0) or y + self.px(36) > self.lienzo.canvasy(self.lienzo.winfo_height()):
+            if y < self.lienzo.canvasy(0) or y + self.alto_fila > self.lienzo.canvasy(self.lienzo.winfo_height()):
                 self.lienzo.yview_moveto(max(0, y - self.px(60)) / self.alto_lista)
 
     def clave(self, n):

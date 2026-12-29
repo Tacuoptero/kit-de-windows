@@ -98,6 +98,20 @@
   "argumentos": "PrependPath=1"
  },
  {
+  "nombre": "Brave",
+  "grupo": "Navegadores",
+  "tipo": "instalador",
+  "origen": "Brave.Brave",
+  "uso": "Navegar sin anuncios ni rastreadores",
+  "explica": "Un navegador basado en el mismo motor que Chrome, así que las webs y las extensiones funcionan igual. Bloquea de serie los anuncios y a quien intenta seguirte de una web a otra.",
+  "consejo": "Antes de reinstalar, apunta fuera del PC tu código de sincronización: con él recuperas marcadores y contraseñas.",
+  "web": "https://brave.com",
+  "detectar": "^Brave$",
+  "portable": "",
+  "exe": "",
+  "argumentos": ""
+ },
+ {
   "nombre": "OOSU10",
   "grupo": "Sistema",
   "tipo": "portable",
