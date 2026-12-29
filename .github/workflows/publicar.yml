@@ -1,0 +1,32 @@
+# Al subir una etiqueta (3.1.0), pasa las pruebas, fabrica el .exe y publica la versión con sus notas.
+name: Publicar versión
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyinstaller
+      - name: Probar y fabricar
+        run: cmd //c construir_exe.bat
+        env:
+          PYTHONIOENCODING: utf-8
+      - name: Publicar
+        run: |
+          grep -q "'FileVersion', '$GITHUB_REF_NAME'" version_exe.py
+          cp "docs/versiones/$GITHUB_REF_NAME.md" notas.md
+          printf '\nSHA-256 de `KitWindows.exe`: `%s`\n' "$(sha256sum dist/KitWindows.exe | cut -c1-64 | tr a-f A-F)" >> notas.md
+          gh release create "$GITHUB_REF_NAME" dist/KitWindows.exe --title "Kit de Windows $GITHUB_REF_NAME" --notes-file notas.md
+        env:
+          GH_TOKEN: ${{ github.token }}

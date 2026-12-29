@@ -104,6 +104,8 @@ Solo son obligatorios `nombre`, `grupo`, `tipo` y `origen`. Con `config`, el kit
 
 **Desde el código:** Python 3.11 o posterior, sin instalar nada más: `python KitWindows.pyw`. Crea su kit en la carpeta `mi kit`. **Para fabricar el `.exe`:** `pip install pyinstaller` y `construir_exe.bat`, que antes pasa las pruebas.
 
+Cada versión la prueba, la fabrica y la publica **GitHub Actions** a partir de este código ([publicar.yml](.github/workflows/publicar.yml)). Lo que cambia en cada una está en [docs/versiones](docs/versiones).
+
 ## Cómo se hizo
 
 Idea, diseño de la experiencia, pruebas y decisiones: **Juan Carballo Díaz**.
