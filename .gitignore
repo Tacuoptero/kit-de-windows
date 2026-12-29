@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+# Tu kit: instaladores, copias de configuración y rutas tuyas
+mi kit/
+programas/
+datos/
+pruebas/_copia*/
