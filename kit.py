@@ -308,7 +308,7 @@ class Kit:
     def los_de_este_pc(self):
         """[(nombre, id, versión)] de lo instalado en este PC que winget conoce y no está en el kit."""
         self._winget_listo()
-        dentro = {p["origen"].lower() for p in self.programas}
+        dentro = {p["origen"].split("|")[0].lower() for p in self.programas}
         filas = self._tabla(self._winget("list", exacto=False)[1])
         return sorted({x[1]: x for x in filas if x[1].lower() not in dentro and not re.search(PIEZAS, x[1])
                        and not any(p["detectar"] and re.search(p["detectar"], x[0]) for p in self.programas)}.values(),
@@ -471,6 +471,13 @@ class Kit:
                 yield p["nombre"], ("github:" if p["tipo"] == "github" else "winget:") + p["origen"], False
 
     @staticmethod
+    def _cual(origen, portable):
+        """Lo que se le pide a winget. «Autor.Programa|portable» = de ese programa, su archivo de ese tipo."""
+        ident, _, tipo = origen.partition("|")
+        tipo = tipo or ("zip" if portable else "")
+        return ["--id", ident, *(["--installer-type", tipo] if tipo else [])]
+
+    @staticmethod
     def _modo(carpeta):
         """Cómo se pone lo descargado, según la ficha que winget deja a su lado."""
         ficha = next(iter(carpeta.glob("*.yaml")), None)
@@ -515,7 +522,7 @@ class Kit:
                 if fnmatch.fnmatch(a["name"], patron):
                     return re.sub(r"^\D+", "", ultima["tag_name"]), a
             raise Fallo("la última versión no trae el archivo que busco")
-        codigo, texto = self._winget("show", "--id", origen, *(["--installer-type", "zip"] if portable else []))
+        codigo, texto = self._winget("show", *self._cual(origen, portable))
         m = re.search(r"^Versi[^:\n]{1,3}:\s*(\S+)", texto, re.M)
         if codigo or not m:
             raise Fallo("no he podido consultar su versión")
@@ -531,9 +538,9 @@ class Kit:
             if (datos.get("digest") or "").lower() != "sha256:" + huella(destino).lower():
                 raise Fallo("lo descargado no coincide con la huella que publica GitHub")
             return destino
-        codigo, texto = self._winget("download", "--id", origen.split(":", 1)[1], "--version", version,
+        codigo, texto = self._winget("download", *self._cual(origen.split(":", 1)[1], portable), "--version", version,
                                      "--download-directory", str(carpeta), "--skip-dependencies",
-                                     "--accept-package-agreements", *(["--installer-type", "zip"] if portable else []))
+                                     "--accept-package-agreements")
         bajados = [x for x in carpeta.iterdir() if x.suffix.lower() in (".exe", ".msi", ".zip")]
         if any(x.suffix.lower().startswith((".msix", ".appx")) for x in carpeta.iterdir()):
             raise Fallo("es una app de Microsoft Store y no se puede llevar en el kit")

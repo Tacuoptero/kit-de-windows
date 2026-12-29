@@ -14,6 +14,20 @@
   "argumentos": ""
  },
  {
+  "nombre": "Microsoft .NET 10",
+  "grupo": "Lo básico",
+  "tipo": "instalador",
+  "origen": "Microsoft.DotNet.DesktopRuntime.10",
+  "uso": "Piezas de Microsoft que pide HandBrake",
+  "explica": "No se abre ni se usa directamente. Es la base sobre la que funcionan algunos programas de Windows. De los del kit, la necesita HandBrake.",
+  "consejo": "Instálalo antes que HandBrake.",
+  "web": "https://dotnet.microsoft.com",
+  "detectar": "^Microsoft Windows Desktop Runtime - (10\\.[\\d.]+) \\(x64\\)",
+  "portable": "",
+  "exe": "",
+  "argumentos": ""
+ },
+ {
   "nombre": "7-Zip",
   "grupo": "Lo básico",
   "tipo": "instalador",
@@ -84,6 +98,20 @@
   "argumentos": ""
  },
  {
+  "nombre": "Bitwarden",
+  "grupo": "Lo básico",
+  "tipo": "portable",
+  "origen": "Bitwarden.Bitwarden|portable",
+  "uso": "Guardar tus contraseñas",
+  "explica": "Guarda tus contraseñas cifradas y las tienes también en el móvil y en el navegador. Es de código abierto y la cuenta gratuita basta para una persona. Esta versión va completa en un archivo, sin instalar.",
+  "consejo": "Apunta en papel la contraseña maestra y el código de recuperación: si los pierdes, nadie puede devolverte las demás.",
+  "web": "https://bitwarden.com",
+  "detectar": "^Bitwarden",
+  "portable": "",
+  "exe": "",
+  "argumentos": ""
+ },
+ {
   "nombre": "Python",
   "grupo": "Lo básico",
   "tipo": "instalador",
@@ -107,6 +135,20 @@
   "consejo": "Antes de reinstalar, apunta fuera del PC tu código de sincronización: con él recuperas marcadores y contraseñas.",
   "web": "https://brave.com",
   "detectar": "^Brave$",
+  "portable": "",
+  "exe": "",
+  "argumentos": ""
+ },
+ {
+  "nombre": "Helium",
+  "grupo": "Navegadores",
+  "tipo": "instalador",
+  "origen": "ImputNet.Helium",
+  "uso": "Navegador ligero y privado",
+  "explica": "Usa el mismo motor que Chrome, pero sin los servicios de Google y con un bloqueador de anuncios incluido. Tiene pocos botones y va al grano.",
+  "consejo": "Es un proyecto joven, todavía en pruebas. Úsalo como segundo navegador, no como el único.",
+  "web": "https://helium.computer",
+  "detectar": "^Helium",
   "portable": "",
   "exe": "",
   "argumentos": ""
@@ -196,6 +238,62 @@
   "argumentos": ""
  },
  {
+  "nombre": "WizTree",
+  "grupo": "Sistema",
+  "tipo": "instalador",
+  "origen": "AntibodySoftware.WizTree",
+  "uso": "Ver qué ocupa el disco",
+  "explica": "Lee un disco entero en segundos y enseña con un mapa de colores qué carpetas y archivos se llevan el espacio. Es gratis para uso personal.",
+  "consejo": "Mira bien qué es cada cosa antes de borrar, sobre todo dentro de la carpeta Windows.",
+  "web": "https://diskanalyzer.com",
+  "detectar": "^WizTree",
+  "portable": "",
+  "exe": "",
+  "argumentos": ""
+ },
+ {
+  "nombre": "CrystalDiskInfo",
+  "grupo": "Sistema",
+  "tipo": "instalador",
+  "origen": "CrystalDewWorld.CrystalDiskInfo",
+  "uso": "Saber si un disco empieza a fallar",
+  "explica": "Lee los datos que el propio disco lleva de sí mismo: temperatura, horas encendido y sectores dañados. Lo resume en una palabra: bien, en riesgo o mal.",
+  "consejo": "Si dice «Riesgo», copia tus archivos a otro disco ese mismo día.",
+  "web": "https://crystalmark.info/en/software/crystaldiskinfo",
+  "detectar": "^CrystalDiskInfo",
+  "portable": "",
+  "exe": "",
+  "argumentos": ""
+ },
+ {
+  "nombre": "PowerToys",
+  "grupo": "Sistema",
+  "tipo": "instalador",
+  "origen": "Microsoft.PowerToys",
+  "uso": "Utilidades de Microsoft para Windows",
+  "explica": "Un conjunto de herramientas pequeñas: cambiar el nombre a muchos archivos, colocar ventanas en zonas, copiar el texto de una imagen o saber qué programa está usando un archivo.",
+  "consejo": "Enciende solo las que vayas a usar: cada una se apaga por separado.",
+  "web": "https://learn.microsoft.com/windows/powertoys",
+  "detectar": "^PowerToys",
+  "portable": "",
+  "exe": "",
+  "argumentos": ""
+ },
+ {
+  "nombre": "Ventoy",
+  "grupo": "Sistema",
+  "tipo": "portable",
+  "origen": "Ventoy.Ventoy",
+  "uso": "USB para instalar Windows o Linux",
+  "explica": "Prepara un USB una sola vez y después solo hay que copiarle dentro las imágenes .iso de los sistemas. Al arrancar con él, eliges cuál quieres.",
+  "consejo": "Al prepararlo se borra todo lo que haya en ese USB: comprueba dos veces cuál has elegido.",
+  "web": "https://www.ventoy.net",
+  "detectar": "",
+  "portable": "",
+  "exe": "Ventoy2Disk.exe",
+  "argumentos": ""
+ },
+ {
   "nombre": "VLC",
   "grupo": "Música, vídeo e imagen",
   "tipo": "instalador",
@@ -238,6 +336,20 @@
   "argumentos": ""
  },
  {
+  "nombre": "HandBrake",
+  "grupo": "Música, vídeo e imagen",
+  "tipo": "instalador",
+  "origen": "HandBrake.HandBrake",
+  "uso": "Comprimir y convertir vídeos",
+  "explica": "Reduce el tamaño de un vídeo o lo pasa a un formato que se vea en cualquier aparato. Trae ajustes preparados para móvil, televisor o web.",
+  "consejo": "No borres el original hasta ver el resultado: al comprimir siempre se pierde algo de calidad.",
+  "web": "https://handbrake.fr",
+  "detectar": "^HandBrake",
+  "portable": "github:HandBrake/HandBrake|HandBrake-*-x86_64-Win_GUI.zip",
+  "exe": "HandBrake.exe",
+  "argumentos": ""
+ },
+ {
   "nombre": "ShareX",
   "grupo": "Música, vídeo e imagen",
   "tipo": "instalador",
@@ -277,6 +389,20 @@
   "detectar": "^LocalSend",
   "portable": "github:localsend/localsend|LocalSend-*-windows-x86-64.zip",
   "exe": "localsend_app.exe",
+  "argumentos": ""
+ },
+ {
+  "nombre": "Tailscale",
+  "grupo": "Red",
+  "tipo": "instalador",
+  "origen": "Tailscale.Tailscale",
+  "uso": "Entrar en tu red desde fuera de casa",
+  "explica": "Une tus aparatos en una red privada y cifrada, estén donde estén, sin abrir puertos en el router. Así llegas a tu servidor o a tu PC desde el móvil.",
+  "consejo": "Entra con la misma cuenta en todos los aparatos.",
+  "web": "https://tailscale.com",
+  "detectar": "^Tailscale",
+  "portable": "",
+  "exe": "",
   "argumentos": ""
  },
  {

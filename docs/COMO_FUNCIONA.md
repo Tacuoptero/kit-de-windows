@@ -53,7 +53,7 @@ Antes de abrir nada se vuelve a comprobar la huella guardada, por si el USB se h
 |---|---|
 | `nombre`, `grupo` | Cómo se llama y bajo qué título sale. **Obligatorios** |
 | `tipo` | `instalador` (winget), `github`, `portable` (un `.exe` suelto de winget), `herramienta` (programas de consola en un `.zip`) o `propio` (un archivo tuyo). **Obligatorio** |
-| `origen` | El identificador de winget, `usuario/repositorio\|patrón-del-archivo` en GitHub, o la ruta de tu archivo. **Obligatorio** |
+| `origen` | El identificador de winget (con `\|portable` detrás, su archivo portable), `usuario/repositorio\|patrón-del-archivo` en GitHub, o la ruta de tu archivo. **Obligatorio** |
 | `uso`, `explica`, `consejo`, `web` | Los textos de su ficha |
 | `detectar` | Expresión regular con el nombre que tiene en «Aplicaciones instaladas», para saber si ya lo tienes |
 | `portable`, `exe` | De dónde sale su versión portable (`winget:…` o `github:…`) y cómo se llama su `.exe` |

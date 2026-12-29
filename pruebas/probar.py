@@ -99,6 +99,7 @@ f = shutil.copy(sys.executable, T / "bueno.exe"); g = T / "malo.exe"; d = bytear
 ok("Python" in r[str(f)] and r[str(g)] is None and r[str(R / "programas/Porta 1.exe")] == "", "lee quién firma y descubre un archivo alterado")
 ok("alterado" in pega(k.anadir_archivo, g, True), "un archivo alterado no entra en el kit")
 ok("ya hay" in pega(k.anadir, "Discord.Discord") and "ficha" in pega(k.anadir, "No.Existe") and len(k.programas) == 7, "no lo añade dos veces, ni uno que no existe")
+ok(Kit._cual("A.B", False) == ["--id", "A.B"] and Kit._cual("A.B", True)[-1] == "zip" and Kit._cual("A.B|portable", False) == ["--id", "A.B", "--installer-type", "portable"], "se puede pedir un archivo concreto de un programa («A.B|portable»)")
 n = k.anadir("Malo.Malo"); ok(not set('/\\:*') & set(n) and ".." not in n, f"un nombre raro no se sale de la carpeta («{n}»)"); Kit._winget = real_w
 shutil.copy(R / "programas/Porta 1.exe", T / "MiJuego_Setup_v1.2.exe"); n = k.anadir_archivo(T / "MiJuego_Setup_v1.2.exe", True)
 ok(n == "MiJuego" and k.archivo(n) and k.instalar(k.programas[-1]) is None and not (T / "destino/MiJuego").exists(), "un instalador propio se abre, no se copia")
@@ -111,7 +112,7 @@ f = k.archivo("suelto"); k.quitar("suelto"); ok(not f.exists() and "suelto" not 
 k.portables = {"Dos"}; s = k.sobrantes(); k.quitar_sobrantes(); ok(s == ["Dos"] and k.archivo("Dos portable") and not k.archivo("Dos"), "libera solo la forma que no usas")
 # La lista de verdad
 RK = Path(__file__).parent.parent; sys.path.insert(0, str(RK)); lista = json.loads((RK / "programas.json").read_text(encoding="utf-8"))
-ok(all(p["uso"] and p["explica"] and p["tipo"] in ("instalador", "github", "portable", "herramienta", "propio") and bool(p["portable"]) == bool(p["exe"]) for p in lista) and len({p["nombre"] for p in lista}) == len(lista), f"los {len(lista)} programas tienen explicación y datos completos")
+ok(all(p["uso"] and p["explica"] and p["tipo"] in ("instalador", "github", "portable", "herramienta", "propio") and bool(p["portable"] or p["tipo"] == "portable" and p["exe"]) == bool(p["exe"]) for p in lista) and len({p["nombre"] for p in lista}) == len(lista), f"los {len(lista)} programas tienen explicación y datos completos")
 ok(all((RK / f"iconos/{e}/{p['nombre']}{g}.png").exists() for p in lista for e in (100, 125, 150, 200) for g in ("", "_grande")), "todos tienen icono")
 ok(iconos.sacar(sys.executable, 48, T / "i/x.png") and (T / "i/x.png").read_bytes()[:4] == b"\x89PNG" and not iconos.sacar(T / "p.7z", 48, T / "i/y.png"), "saca el icono de un .exe")
 time.sleep(max(0, 13 - (time.time() - t))); shutil.rmtree(T, ignore_errors=True)

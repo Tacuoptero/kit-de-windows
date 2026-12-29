@@ -16,7 +16,7 @@ for n in v.orden:   # ¿cabe la ficha de todos?
     if fin > v.f_versiones.winfo_y() or v.btn_bajar.winfo_ismapped() and v.btn_bajar.winfo_y() + v.btn_bajar.winfo_height() > v.f_versiones.winfo_y(): mal.append((n, fin - v.f_versiones.winfo_y()))
 print("ventana", v.winfo_width(), v.winfo_height(), "lista", v.alto_lista, "reparto", v.reparto, "fichas que no caben:", mal)
 # El resaltado: encendido en cualquier punto de la fila, apagado al salir.
-f = v.filas["Core Temp"]; t = v.lienzo; y = f["y"] + 15; color = lambda: t.itemcget(f["fondo"], "fill"); r = []
+f = v.filas["Core Temp"]; t = v.lienzo; t.yview_moveto(0); v.update(); y = f["y"] + 15; color = lambda: t.itemcget(f["fondo"], "fill"); r = []
 for x in (t.coords(f["nombre"])[0] + 5, t.coords(f["estado"])[0] - 5, f["x"] + 60): t.event_generate("<Motion>", x=int(x), y=y); v.update(); r.append(color() == m.C["encima"])
 t.event_generate("<Motion>", x=int(v.filas["Krokiet"]["x"]) + 100, y=v.filas["Krokiet"]["y"] + 15); v.update(); r.append(color() == m.C["fondo"]); t.event_generate("<Leave>"); v.update(); r.append(v.encima is None); print("resaltado bien:", all(r))
 antes = v.marcas["Core Temp"]; cas = int(f["x"]) + 18; t.event_generate("<Button-1>", x=cas, y=y); v.update(); una = v.marcas["Core Temp"] != antes; t.event_generate("<Button-1>", x=cas + 120, y=y); v.update(); print("casilla y selección bien:", una and v.actual == "Core Temp" and v.marcas["Core Temp"] != antes)

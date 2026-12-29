@@ -70,12 +70,21 @@ Añadí Brave y salió con el dibujo de una caja y un CD. Era el auténtico, per
 
 ## 3.2 — Más compacta
 
-![La ventana principal en la versión 3.2](capturas/01_principal.png)
-
 - **Se abre a pantalla completa.**
 - **El estado queda junto al nombre.** Antes había tanta distancia que costaba seguir la fila con la vista. Ahora las columnas miden lo justo y hay más o menos según el ancho.
 - **Logo nítido** en la barra de tareas, donde salía borroso.
 - **Brave viene en la lista**, sin tener que buscarlo.
+
+## 3.3 — Más donde elegir
+
+![La ventana principal en la versión 3.3](capturas/01_principal.png)
+
+Elegí ocho programas de una lista de doce. Al meterlos salieron dos trampas:
+
+- **El instalador de Bitwarden no lleva a Bitwarden dentro:** lo descarga al abrirlo. En un Windows sin internet no sirve, así que el kit lleva su versión portable, que va completa.
+- **HandBrake no arranca sin .NET 10,** una pieza de Microsoft. Por eso son nueve y no ocho.
+
+Tres de los instaladores traían otra vez el dibujo genérico de la caja y el CD. Se usó el icono de su web.
 
 ## Lo que se quedó fuera, y por qué
 
