@@ -77,7 +77,7 @@ Añadí Brave y salió con el dibujo de una caja y un CD. Era el auténtico, per
 
 ## 3.3 — Más donde elegir
 
-![La ventana principal en la versión 3.3](capturas/01_principal.png)
+![La ventana principal en la versión 3.3](historia/3.3.png)
 
 Elegí ocho programas de una lista de doce. Al meterlos salieron dos trampas:
 
@@ -85,6 +85,17 @@ Elegí ocho programas de una lista de doce. Al meterlos salieron dos trampas:
 - **HandBrake no arranca sin .NET 10,** una pieza de Microsoft. Por eso son nueve y no ocho.
 
 Tres de los instaladores traían otra vez el dibujo genérico de la caja y el CD. Se usó el icono de su web.
+
+## 3.4 — Más programas sin más lío
+
+![La ventana principal en la versión 3.4](capturas/01_principal.png)
+
+Pregunté si había algo mejor que Core Temp y de código abierto. Lo hay: **Libre Hardware Monitor**. Core Temp se queda a su lado hasta probarlo bien, porque el nuevo usa un controlador que algún antitrampas podría rechazar.
+
+Entraron otros cinco, casi todos cosas que ya usaba y no estaban en el kit. La duda era si la lista se haría difícil de leer:
+
+- **Grupo «Programar»:** Python deja «Lo básico», donde poca gente lo echaría en falta.
+- **Filas más estrechas:** «Libre Hardware Monitor» es un nombre tan largo que quitaba una columna entera. Ahora caben las mismas columnas que antes.
 
 ## Lo que se quedó fuera, y por qué
 

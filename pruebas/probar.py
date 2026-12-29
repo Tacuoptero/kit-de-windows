@@ -100,6 +100,8 @@ ok("Python" in r[str(f)] and r[str(g)] is None and r[str(R / "programas/Porta 1.
 ok("alterado" in pega(k.anadir_archivo, g, True), "un archivo alterado no entra en el kit")
 ok("ya hay" in pega(k.anadir, "Discord.Discord") and "ficha" in pega(k.anadir, "No.Existe") and len(k.programas) == 7, "no lo añade dos veces, ni uno que no existe")
 ok(Kit._cual("A.B", False) == ["--id", "A.B"] and Kit._cual("A.B", True)[-1] == "zip" and Kit._cual("A.B|portable", False) == ["--id", "A.B", "--installer-type", "portable"], "se puede pedir un archivo concreto de un programa («A.B|portable»)")
+class _K: programas = [prog("G", "portable", origen="github:a/b|c.7z"), prog("H", "github", origen="a/b|c.exe"), prog("W", origen="A.B")]; portables = set()
+ok([x[1] for x in real_t(_K)] == ["github:a/b|c.7z", "github:a/b|c.exe", "winget:A.B"], "una portable puede venir de GitHub")
 n = k.anadir("Malo.Malo"); ok(not set('/\\:*') & set(n) and ".." not in n, f"un nombre raro no se sale de la carpeta («{n}»)"); Kit._winget = real_w
 shutil.copy(R / "programas/Porta 1.exe", T / "MiJuego_Setup_v1.2.exe"); n = k.anadir_archivo(T / "MiJuego_Setup_v1.2.exe", True)
 ok(n == "MiJuego" and k.archivo(n) and k.instalar(k.programas[-1]) is None and not (T / "destino/MiJuego").exists(), "un instalador propio se abre, no se copia")

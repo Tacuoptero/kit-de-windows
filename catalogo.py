@@ -1,6 +1,6 @@
 """Escribe programas.json: la lista con la que empieza un kit nuevo. Después, cada uno añade y quita desde la ventana."""
 import json
-B, N, S, M, R = "Lo básico", "Navegadores", "Sistema", "Música, vídeo e imagen", "Red"
+B, N, S, M, R, C = "Lo básico", "Navegadores", "Sistema", "Música, vídeo e imagen", "Red", "Programar"
 def p(nombre, grupo, tipo, origen, uso, explica, consejo="", web="", detectar="", portable="", exe="", argumentos=""):
     return dict(nombre=nombre, grupo=grupo, tipo=tipo, origen=origen, uso=uso, explica=explica, consejo=consejo, web=web,
                 detectar=detectar, portable=portable, exe=exe, argumentos=argumentos)
@@ -31,9 +31,6 @@ L = [
  p("Bitwarden", B, "portable", "Bitwarden.Bitwarden|portable", "Guardar tus contraseñas",
    "Guarda tus contraseñas cifradas y las tienes también en el móvil y en el navegador. Es de código abierto y la cuenta gratuita basta para una persona. Esta versión va completa en un archivo, sin instalar.",
    "Apunta en papel la contraseña maestra y el código de recuperación: si los pierdes, nadie puede devolverte las demás.", "https://bitwarden.com", "^Bitwarden"),
- p("Python", B, "instalador", "Python.Python.3.14", "Para ejecutar scripts",
-   "El lenguaje en el que están hechas muchas utilidades pequeñas y hace falta para ejecutar archivos .py. Los programas que ya vienen como .exe no lo necesitan.",
-   "La casilla para añadirlo al PATH ya va marcada: déjala así.", "https://www.python.org", r"^Python (3\.14\.\d+)", argumentos="PrependPath=1"),
  p("Brave", N, "instalador", "Brave.Brave", "Navegar sin anuncios ni rastreadores",
    "Un navegador basado en el mismo motor que Chrome, así que las webs y las extensiones funcionan igual. Bloquea de serie los anuncios y a quien intenta seguirte de una web a otra.",
    "Antes de reinstalar, apunta fuera del PC tu código de sincronización: con él recuperas marcadores y contraseñas.", "https://brave.com", r"^Brave$"),
@@ -57,6 +54,10 @@ L = [
  p("Core Temp", S, "instalador", "ALCPU.CoreTemp", "Temperatura del procesador en la barra",
    "Hace una sola cosa: enseña la temperatura de cada núcleo del procesador junto al reloj. Mucho más simple que HWiNFO.",
    "Lee cada pantalla al instalarlo y desmarca los extras que ofrezca.", "https://www.alcpu.com/CoreTemp", "^Core Temp"),
+ p("Libre Hardware Monitor", S, "portable", "LibreHardwareMonitor.LibreHardwareMonitor", "Temperaturas de todo, en código abierto",
+   "Mide procesador, gráfica, placa, discos y ventiladores, y puede dejar junto al reloj la temperatura que elijas. Es la alternativa de código abierto a Core Temp y HWiNFO.",
+   "Para leer algunos sensores usa un controlador aparte, PawnIO. Si juegas a algo con antitrampas, comprueba después que el juego sigue abriendo.", "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor",
+   exe="LibreHardwareMonitor.exe"),
  p("Krokiet", S, "portable", "qarmin.krokiet", "Buscar duplicados y borrar en masa",
    "Encuentra archivos repetidos, fotos parecidas, carpetas vacías y archivos enormes. Compara el contenido, no solo el nombre. Es de los autores de Czkawka.",
    "Mándalos a la papelera en vez de borrarlos del todo, por si acaso.", "https://github.com/qarmin/czkawka"),
@@ -88,6 +89,15 @@ L = [
    "Reduce el tamaño de un vídeo o lo pasa a un formato que se vea en cualquier aparato. Trae ajustes preparados para móvil, televisor o web.",
    "No borres el original hasta ver el resultado: al comprimir siempre se pierde algo de calidad.", "https://handbrake.fr", "^HandBrake",
    "github:HandBrake/HandBrake|HandBrake-*-x86_64-Win_GUI.zip", "HandBrake.exe"),
+ p("LosslessCut", M, "portable", "github:mifi/lossless-cut|LosslessCut-win-x64.7z", "Cortar y unir vídeos sin perder calidad",
+   "Quita trozos de un vídeo o junta varios sin volver a convertirlos. Por eso tarda segundos, aunque la grabación dure horas.",
+   "El corte puede caer un poco antes de donde marcas: solo puede empezar en ciertos fotogramas del vídeo.", "https://github.com/mifi/lossless-cut", exe="LosslessCut.exe"),
+ p("MediaInfo", M, "instalador", "MediaArea.MediaInfo.GUI", "Saber qué lleva un vídeo por dentro",
+   "Enseña el formato, la calidad, los audios y los subtítulos de un vídeo o una canción. Útil para saber por qué algo no se reproduce bien. Solo mira: no cambia el archivo.",
+   "En el menú «Ver», elige «Árbol» para tenerlo todo ordenado.", "https://mediaarea.net/MediaInfo", "^MediaInfo"),
+ p("digiKam", M, "instalador", "KDE.digiKam", "Ordenar y etiquetar fotos",
+   "Organiza miles de fotos por álbumes, etiquetas, fechas y personas, y las busca después. También hace retoques sencillos. Las fotos se quedan en tu disco, sin nube.",
+   "La primera vez pregunta en qué carpeta tienes las fotos y tarda un rato en leerlas.", "https://www.digikam.org", "^digiKam"),
  p("ShareX", M, "instalador", "ShareX.ShareX", "Capturas y grabación de pantalla",
    "Captura una zona, una ventana o una página entera, y graba la pantalla en vídeo o GIF. Después puedes marcar flechas, texto o tapar datos.",
    "Mira en sus ajustes que no suba las capturas a internet si no lo quieres.", "https://getsharex.com", "^ShareX",
@@ -108,6 +118,15 @@ L = [
  p("WinSCP", R, "instalador", "WinSCP.WinSCP", "Copiar archivos a un servidor",
    "Enseña los archivos del servidor en un panel y los del PC en el otro, y se copian arrastrando. Se conecta por SSH, así que no hace falta compartir carpetas.",
    "Guarda la conexión con un nombre para no volver a escribir la dirección.", "https://winscp.net", "^WinSCP"),
+ p("Python", C, "instalador", "Python.Python.3.14", "Para ejecutar scripts",
+   "El lenguaje en el que están hechas muchas utilidades pequeñas y hace falta para ejecutar archivos .py. Los programas que ya vienen como .exe no lo necesitan.",
+   "La casilla para añadirlo al PATH ya va marcada: déjala así.", "https://www.python.org", r"^Python (3\.14\.\d+)", argumentos="PrependPath=1"),
+ p("Visual Studio Code", C, "instalador", "Microsoft.VisualStudioCode", "Editar código y archivos de texto",
+   "El editor de Microsoft. Colorea el código, avisa de errores y se amplía con extensiones para casi cualquier lenguaje.",
+   "Se pone en español desde Extensiones, buscando «Spanish Language Pack».", "https://code.visualstudio.com", "^Microsoft Visual Studio Code"),
+ p("Git", C, "instalador", "Git.Git", "Guardar las versiones de un proyecto",
+   "Apunta cada cambio de una carpeta de trabajo para poder volver atrás. Hace falta para subir proyectos a GitHub. No tiene ventana propia: lo usan el editor y la terminal.",
+   "El instalador hace muchas preguntas. Si no sabes qué responder, deja lo que viene marcado.", "https://gitforwindows.org", "^Git$"),
 ]
 if __name__ == "__main__":
     json.dump(L, open("programas.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1); print(len(L))

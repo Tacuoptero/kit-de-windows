@@ -25,7 +25,7 @@ limpio = lambda t: str(t).replace(str(KIT), r"E:\KitWindows").replace(CASA, r"C:
 t1, t2 = m.Deslizante.texto, m.Ventana.etiqueta
 m.Deslizante.texto = lambda self, x, y, texto, *a, **k: t1(self, x, y, limpio(texto), *a, **k)
 m.Ventana.etiqueta = lambda self, padre, texto="", *a, **k: t2(self, padre, limpio(texto), *a, **k)
-v = m.Ventana(); v.state("normal"); v.update(); v.geometry("1560x780+60+60"); v.update(); time.sleep(.3); v.update()
+v = m.Ventana(); v.state("normal"); v.update(); v.geometry("1560x880+60+60"); v.update(); time.sleep(.3); v.update()
 def foto(n):
     v.attributes("-topmost", 1); v.lift(); v.update(); time.sleep(.3); v.update()
     x, y = v.winfo_rootx(), v.winfo_rooty(); ImageGrab.grab((x, y - 32, x + v.winfo_width(), y + v.winfo_height()), all_screens=True).save(S / f"{n}.png")

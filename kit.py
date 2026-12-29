@@ -468,7 +468,8 @@ class Kit:
             if p["portable"] and p["nombre"] in self.portables:     # cada uno, solo de la forma elegida
                 yield p["nombre"] + PORTABLE, p["portable"], True
             elif p["tipo"] != "propio":
-                yield p["nombre"], ("github:" if p["tipo"] == "github" else "winget:") + p["origen"], False
+                de = "" if p["origen"].startswith("github:") else "github:" if p["tipo"] == "github" else "winget:"
+                yield p["nombre"], de + p["origen"], False
 
     @staticmethod
     def _cual(origen, portable):

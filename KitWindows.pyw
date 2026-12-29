@@ -282,7 +282,7 @@ class Ventana(tk.Tk):
         # Una fila mide lo justo para el nombre más largo y el estado más largo.
         letra, chica = tkfont.Font(root=self, family=FUENTE, size=10), tkfont.Font(root=self, family=FUENTE, size=9)
         self.ancho_fila = (px(76 + 18 + 22) + max(letra.measure(self.corto(n)) for n in self.orden)
-                           + chica.measure("No ha podido ser"))
+                           + chica.measure("Sin descargar"))
         self.alto_lista, self.encima, self.reparto, self.alto_fila = px(600), None, None, px(34)
         t.bind("<Configure>", self.colocar)
         t.bind("<Motion>", lambda ev: self.pasar(self.en_que_fila(ev)[0]))
@@ -572,7 +572,7 @@ class Ventana(tk.Tk):
         self.estados = self.k.estados()
         for n in self.filas:
             if n in self.motivos:
-                self.poner_estado(n, "No ha podido ser", "error")
+                self.poner_estado(n, "Ha fallado", "error")
             elif not self.k.archivo(self.clave(n)):
                 self.poner_estado(n, "Sin descargar", "apagado")
             else:
@@ -818,7 +818,7 @@ class Ventana(tk.Tk):
             if que == "fallo":
                 self.fallos.append(clave)
                 self.motivos[n] = detalle or "ha fallado"
-                self.poner_estado(n, "No ha podido ser", "error")
+                self.poner_estado(n, "Ha fallado", "error")
             elif n not in self.motivos:
                 self.nuevos = getattr(self, "nuevos", 0) + (que == "nuevo")
                 if que == "instalado":
