@@ -1,6 +1,6 @@
 # De la 1.0 a hoy: qué cambió y por qué
 
-El kit se hizo en un solo día, el 29 de diciembre de 2026, a base de vueltas: yo lo usaba, decía qué no me convencía y se cambiaba. Aquí está ese recorrido, con lo que salió mal incluido. Las versiones anteriores a la 3.1 no se publicaron; las capturas son de aquel código, con datos inventados.
+El kit se hizo casi entero en un solo día, el 29 de diciembre de 2026, a base de vueltas: yo lo usaba, decía qué no me convencía y se cambiaba. Aquí está ese recorrido, con lo que salió mal incluido. Las versiones anteriores a la 3.1 no se publicaron; las capturas son de aquel código, con datos inventados.
 
 ## El punto de partida
 
@@ -106,7 +106,26 @@ Funcionaba en las pruebas, aunque nunca se llegó a poner un driver de verdad co
 - **Sirve en pocos casos.** En mi propio PC, Windows ya trae un driver para el wifi y otro para la red por cable. De las piezas que se miraron, solo el Bluetooth se quedaría sin ninguno.
 - **Toca una parte delicada de Windows,** y eso pide más pruebas de las que justifica un caso tan concreto.
 
-No me convenció y se quedó fuera. La versión publicada sigue siendo la 3.4.
+No me convenció y se quedó fuera. La versión publicada siguió siendo la 3.4.
+
+## 3.5 — Probada en un Windows vacío
+
+![El kit en un Windows 11 recién instalado y sin internet](historia/3.5_windows_vacio.png)
+
+Hasta aquí todo se había probado en mi PC, que ya tenía casi todo instalado. No iba a reinstalar mi Windows para salir de dudas, así que se hizo en un PC simulado: Windows 11 vacío, sin internet y con una pantalla pequeña.
+
+**Lo que fue bien:** el kit se abrió, instaló los programas que lleva dentro y puso la configuración de VLC y Everything. Los archivos quedaron iguales que los de la copia, y las rutas pasaron a la carpeta del usuario nuevo.
+
+**Lo que salió mal,** y en mi PC no se veía:
+
+| Fallo | Arreglo |
+|---|---|
+| Elegí cinco programas y, al acabar, el kit marcó solo los otros 37 | Las marcas se quedan como las dejas |
+| VLC se abrió al instalarse, y por eso no se pudo poner su configuración | La casilla de abrirlo sale sin marcar |
+| «¿Qué es esto?» y la opción «Portable» salían cortados | La ventana se adapta a pantallas pequeñas |
+| Decía que había guardado la configuración anterior aunque no hubiera ninguna | Solo lo dice si es verdad |
+
+El más importante es el primero: un clic de más habría instalado 37 programas que no había pedido.
 
 ## Lo que se quedó fuera, y por qué
 
@@ -117,9 +136,9 @@ No me convenció y se quedó fuera. La versión publicada sigue siendo la 3.4.
 
 ## Lo que falta por comprobar
 
-**Comprobado el 30 de diciembre:** instalar un programa real desde la ventana. Fue 7-Zip: Windows registró la instalación sin errores, el programa funciona y el kit lo da por puesto.
+**Comprobado el 30 de diciembre,** en un Windows 11 simulado, vacío y sin internet: instalar seis programas (cinco con su instalador y uno portable) y poner la configuración de dos.
 
 **Sin comprobar todavía:**
 
-- Poner la configuración guardada en un PC de verdad. Solo se ha hecho en pruebas.
-- Usar el kit entero en un Windows recién instalado.
+- Los demás programas de la lista, uno a uno, en un Windows vacío.
+- Una reinstalación de verdad, en un PC real y siguiendo la guía entera.

@@ -43,16 +43,16 @@ ok(b"volume-step=5" in todo and b'"Modelo"' in todo and b"b=2" in todo and b"Tem
 ok(not list(a.carpeta.glob("*.nuevo")), "sin restos a medias")
 # «Windows nuevo»: otro usuario, otra carpeta y todo vacío
 A2 = T / "App2"; D2 = T / "Doc2"; b = Ajustes(k, dict(APPDATA=str(A2), DOCUMENTOS=str(D2)), lista); b.casa = r"C:\Users\Ana Ruiz"; borra(CL)
-for n in b.guardados(): b.recuperar(n)
+como = {b.recuperar(n) for n in b.guardados()}
 t = (A2 / "qBittorrent/qBittorrent.ini").read_text()
 ok("C:\\\\Users\\\\Ana Ruiz\\\\Baja" in t and "C:/Users/anabel/x" in t, "cambia la carpeta de usuario sin tocar otra parecida")
 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, CL + r"\Sessions\casa") as c: g = lambda n: winreg.QueryValueEx(c, n)[0]; v = [g("HostName"), g("LocalDirectory"), g("Puerto"), g("Bin")]
 ok(v == ["h", "C:%5CUsers%5CAna Ruiz%5Cx", 22, b"\x01\x02"], "WinSCP: conexiones de vuelta, con su tipo")
 ok((A2 / "inkscape/keys/mio.xml").exists() and json.loads((D2 / "ShareX/ApplicationConfig.json").read_text())["Tema"] == "azul", "carpetas y ShareX en su sitio")
-ok(not (k.destino / "_Ajustes anteriores").exists(), "si no había nada, no aparta nada")
-pon(QB.parent.parent.parent / "App2/qBittorrent/qBittorrent.ini", "lo de ahora"); b.recuperar("qBittorrent")
+ok(not (k.destino / "_Ajustes anteriores").exists() and como == {"nuevo"}, "si no había nada, no aparta nada ni lo dice")
+pon(QB.parent.parent.parent / "App2/qBittorrent/qBittorrent.ini", "lo de ahora"); como = b.recuperar("qBittorrent")
 ant = list((k.destino / "_Ajustes anteriores").rglob("qBittorrent.ini"))
-ok(len(ant) == 1 and ant[0].read_text() == "lo de ahora", "lo que hubiera queda apartado")
+ok(len(ant) == 1 and ant[0].read_text() == "lo de ahora" and como == "apartado", "lo que hubiera queda apartado, y lo dice")
 ajustes.abiertos = lambda: {"vlc.exe"}
 try: b.recuperar("VLC"); r = ""
 except Fallo as e: r = str(e)

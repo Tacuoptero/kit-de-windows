@@ -20,7 +20,7 @@ def espera(seg=25):
     while v.trabajando and time.time() - t < seg: v.update(); time.sleep(.01)
     v.update(); time.sleep(.15); v.update()
 def en_guia(paso, hecho):
-    g = ventana(); f = g.focus_get() if isinstance(g, m.Guia) else None
+    g = ventana(); f = g.focus_lastfor() if isinstance(g, m.Guia) else None
     return f is not None and g.casillas[paso][0].master is f and (paso in g.hechos) == hecho
 def foto(n):
     w = ventana(); w.attributes("-topmost", 1); v.update(); time.sleep(.3); v.update(); x, y = w.winfo_rootx(), w.winfo_rooty()
@@ -48,6 +48,26 @@ ventana().vaciar(); v.ajustes.recuperar = falla; pulsa("Abrir", 2); pulsa("Elegi
 ventana().cerrar(); ok(ventana() is None and v.paso is None, "cerrar la guía deja la ventana principal")
 v.k.mirar = mirar([]); v.buscar_novedades(); espera(); pulsa("Cerrar"); ok(ventana() is None, "desde la ventana principal, se vuelve a la principal")
 m.Configuracion(v); pulsa("Elegir qué"); pulsa("Guardar copia"); espera(); ok(ventana() is None and "Copia guardada" in v.lbl_mensaje["text"], "guardar desde la principal también se queda en ella")
+# Al terminar de instalar, las marcas se quedan como las dejó el usuario
+def cierra():
+    w = ventana(); w and w.cerrar(); v.update()
+v.estados = {x: ("falta", "") for x in v.estados}; v.k.estados = lambda: {x: ("puesto", "1") if x in ya else ("falta", "") for x in v.por_nombre}; ya = set()
+def pon(p, portable):
+    if p["nombre"] == "VLC": raise m.Fallo("cancelado")
+    ya.add(p["nombre"])
+v.k.instalar = pon; v.marcar(set()); v.marcas.update({"VLC": True, "7-Zip": True, "Everything": True}); v.contar(); v.instalar(); espera(); cierra()
+ok([x for x in v.marcas if v.marcas[x]] == ["VLC"] and v.btn_instalar["text"] == "Instalar 1 programa", "instalar: quita la marca de los puestos, deja el que falló y no marca otros")
+v.ajustes.recuperar = lambda n: "nuevo"; v.trabajar_ajustes("recuperar", ["VLC", "Everything"], ""); espera(); ok("anteriores" not in v.lbl_mensaje["text"] and "2 programas" in v.lbl_mensaje["text"], "configuración: si no había nada antes, no dice que lo ha guardado")
+v.ajustes.recuperar = lambda n: "apartado" if n == "VLC" else "nuevo"; v.trabajar_ajustes("recuperar", ["VLC", "Everything"], ""); espera(); ok("La que tenía VLC está en" in v.lbl_mensaje["text"], "configuración: si había, dice de cuál")
+# Pantallas pequeñas: nada cortado, con aviso rojo en todos
+v.motivos = {x: "está abierto: ciérralo (mira también junto al reloj) y vuelve a probar" for x in v.por_nombre}; v.minsize(1, 1)
+for an, al in ((1024, 697), (984, 688), (1280, 640), (1366, 705)):
+    v.geometry(f"{v.px(an)}x{v.px(al)}+20+20"); v.update(); time.sleep(.1); v.update(); cortados = []
+    for x in v.por_nombre:
+        v.elegir(x); v.update()
+        if v.f_modo.winfo_height() < v.f_modo.winfo_reqheight(): cortados.append(x)
+    b = v.btn_que_es; ok(not cortados and b.winfo_x() + b.winfo_reqwidth() <= v.titulo.winfo_width(), f"pantalla de {an} x {al}: cabecera y fichas enteras {cortados}")
+    if an == 1024: v.elegir("VLC"); v.attributes("-topmost", 1); v.update(); time.sleep(.3); v.update(); ImageGrab.grab((v.winfo_rootx(), v.winfo_rooty(), v.winfo_rootx() + v.winfo_width(), v.winfo_rooty() + v.winfo_height()), all_screens=True).save(S / "k8_pequena.png"); v.attributes("-topmost", 0)
 v.k.datos = KIT / "datos"
 while v.k.sin_mirar(): v.update(); time.sleep(.05)
 v.destroy(); shutil.rmtree(D); shutil.rmtree(KIT); print("\nTODO BIEN" if not mal else f"\n{mal} MAL"); sys.exit(bool(mal))

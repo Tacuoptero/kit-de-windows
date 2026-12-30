@@ -112,6 +112,7 @@ k.versiones["Uno"] = dict(Nombre="Uno", Version="9", Archivo="Uno 9.zip", SHA256
 ok(k.instalar(k.programas[0]) is None, "abre un instalador que viene dentro de un .zip")
 f = k.archivo("suelto"); k.quitar("suelto"); ok(not f.exists() and "suelto" not in [p["nombre"] for p in Kit(R).programas] and (T / "destino/suelto/suelto.exe").exists(), "quitar borra lo del kit y no lo instalado")
 k.portables = {"Dos"}; s = k.sobrantes(); k.quitar_sobrantes(); ok(s == ["Dos"] and k.archivo("Dos portable") and not k.archivo("Dos"), "libera solo la forma que no usas")
+o = kit.orden_de(r"D:\Un kit\V 1.msi", "X=1"); ok(o == ("msiexec.exe", r'/i "D:\Un kit\V 1.msi" WIXUI_EXITDIALOGOPTIONALCHECKBOX="" X=1') and kit.orden_de("a.exe", "/S") == ("a.exe", "/S"), "un .msi se abre sin la casilla de abrir el programa al terminar")
 # La lista de verdad
 RK = Path(__file__).parent.parent; sys.path.insert(0, str(RK)); lista = json.loads((RK / "programas.json").read_text(encoding="utf-8"))
 ok(all(p["uso"] and p["explica"] and p["tipo"] in ("instalador", "github", "portable", "herramienta", "propio") and bool(p["portable"] or p["tipo"] == "portable" and p["exe"]) == bool(p["exe"]) for p in lista) and len({p["nombre"] for p in lista}) == len(lista), f"los {len(lista)} programas tienen explicación y datos completos")

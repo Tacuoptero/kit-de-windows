@@ -139,6 +139,13 @@ def firma_su_autor(firma, autor):
     return bool(a and b) and a[0] == b[0]
 
 
+def orden_de(archivo, argumentos=""):
+    """(programa, argumentos) para abrir un instalador. Los .msi, sin la casilla de abrir el programa al terminar."""
+    if not str(archivo).lower().endswith(".msi"):
+        return str(archivo), argumentos
+    return "msiexec.exe", f'/i "{archivo}" WIXUI_EXITDIALOGOPTIONALCHECKBOX="" {argumentos}'.strip()
+
+
 def lanzar_y_esperar(archivo, argumentos=""):
     """Abre un instalador como si le dieras doble clic (con su permiso de administrador) y espera a que se cierre."""
     class Datos(ctypes.Structure):
@@ -154,9 +161,7 @@ def lanzar_y_esperar(archivo, argumentos=""):
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
     # El .exe de PyInstaller cambia dónde se buscan las DLL y los hijos lo heredan: se deja como estaba.
     kernel.SetDllDirectoryW(None)
-    ruta = str(archivo)
-    if ruta.lower().endswith(".msi"):
-        ruta, argumentos = "msiexec.exe", f'/i "{ruta}" {argumentos}'.strip()
+    ruta, argumentos = orden_de(archivo, argumentos)
     d = Datos(cbSize=ctypes.sizeof(Datos), fMask=0x40 | 0x100, lpFile=ruta, lpParameters=argumentos or None, nShow=1)
     if not shell.ShellExecuteExW(ctypes.byref(d)):
         error = ctypes.get_last_error()

@@ -221,7 +221,7 @@ class Ajustes:
 
     # ---------- recuperar ----------
     def recuperar(self, n):
-        """Devuelve los ajustes a su sitio. Lo que hubiera se aparta antes en Programas\\_Ajustes anteriores."""
+        """Devuelve los ajustes a su sitio. Lo que hubiera se aparta antes en Programas\\_Ajustes anteriores: dice si lo había."""
         d = self.lista[n]
         info = self.guardados().get(n)
         if not info:
@@ -237,8 +237,10 @@ class Ajustes:
             cuando = datetime.now().strftime("%Y-%m-%d %H%M%S")
             self._escribir(self.kit.destino / "_Ajustes anteriores" / cuando / n, de_antes)
         if "registro" not in d:
-            return self._escribir(self._base(n), nuevos)
+            self._escribir(self._base(n), nuevos)
+            return "apartado" if de_antes else "nuevo"
         for rama, nombre, tipo, valor in json.loads(nuevos["registro.json"]):
             with winreg.CreateKey(winreg.HKEY_CURRENT_USER, f"{d['registro']}\\{rama}") as k:
                 binario = tipo == winreg.REG_BINARY and isinstance(valor, str)
                 winreg.SetValueEx(k, nombre, 0, tipo, bytes.fromhex(valor) if binario else valor)
+        return "apartado" if de_antes else "nuevo"

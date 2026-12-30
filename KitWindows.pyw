@@ -83,7 +83,7 @@ class Ventana(tk.Tk):
         alto = min(self.px(800), self.winfo_screenheight() - self.px(80))
         self.geometry(f"{ancho}x{alto}+{(self.winfo_screenwidth() - ancho) // 2}"
                       f"+{max(0, (self.winfo_screenheight() - alto) // 2 - self.px(35))}")
-        self.minsize(self.px(1080), self.px(690))
+        self.minsize(min(self.px(1080), ancho), min(self.px(690), alto))
         self.protocol("WM_DELETE_WINDOW", self.cerrar)
         self.barra_oscura(self)
         self.icono_nitido()
@@ -208,12 +208,13 @@ class Ventana(tk.Tk):
         self.titulo = t = tk.Canvas(cabeza, bg=C["noche"], highlightthickness=0, height=px(96), width=px(452))
         t.pack(side="left")
         t.create_image(px(56), px(48), image=self.dibujo("kit"))
-        x = px(106)
-        for texto, fuente, color in (("Kit de ", FINA, "texto"), ("Windows", FUERTE, "claro")):
-            x = t.bbox(t.create_text(x, px(38), text=texto, font=(fuente, 24), fill=C[color], anchor="w"))[2]
+        self.txt_nombre = [t.create_text(0, px(38), text=texto, fill=C[color], anchor="w")
+                           for texto, color in (("Kit de ", "texto"), ("Windows", "claro"))]
         self.txt_resumen = t.create_text(px(108), px(69), font=(FUENTE, 9), fill=C["sec"], anchor="w")
         self.btn_que_es = self.boton(t, "¿Qué es esto?", lambda: QueEs(self), fino=True)
-        t.create_window(x + px(14), px(39), window=self.btn_que_es, anchor="w")
+        self.txt_que_es = t.create_window(0, px(39), window=self.btn_que_es, anchor="w")
+        self.ajustar_titulo(px(452))
+        t.bind("<Configure>", lambda ev: self.ajustar_titulo(ev.width))
         self.marco(self, "borde", height=1).pack(fill="x")
 
         pie = self.marco(self, "noche", padx=px(28), pady=px(13))
@@ -255,6 +256,19 @@ class Ventana(tk.Tk):
         self.finos.append(self.btn_anadir)
         self.izquierda = izquierda
         self.construir_lista(izquierda)
+
+    def ajustar_titulo(self, ancho):
+        """En una pantalla estrecha el nombre se encoge, para que «¿Qué es esto?» se vea entero."""
+        t, px = self.titulo, self.px
+        for tam in (24, 22, 20, 18, 16, 14):
+            x = px(106)
+            for pieza, fuente in zip(self.txt_nombre, (FINA, FUERTE)):
+                t.itemconfigure(pieza, font=(fuente, tam))
+                t.coords(pieza, x, px(38))
+                x = t.bbox(pieza)[2]
+            if x + px(14) + self.btn_que_es.winfo_reqwidth() <= ancho:
+                break
+        t.coords(self.txt_que_es, x + px(14), px(39))
 
     # ---------- la lista ----------
     def construir_lista(self, padre):
@@ -387,7 +401,8 @@ class Ventana(tk.Tk):
         self.ficha = f = self.marco(self, "ficha", padx=px(28), pady=px(24), width=px(400))
         f.pack(side="right", fill="y")
         f.pack_propagate(False)
-        self.ancho_ficha, ancho = px(400), px(344)
+        self.ancho_ficha, self.alto_ficha, ancho = px(400), 0, px(344)
+        f.bind("<Configure>", lambda ev: self.otra_altura(ev.height))
         arriba = self.marco(f, "ficha")
         arriba.pack(fill="x")
         self.f_icono = self.etiqueta(arriba)
@@ -439,6 +454,12 @@ class Ventana(tk.Tk):
             for w in (self.f_uso, self.f_explica, self.f_consejo, self.f_versiones, self.f_motivo, self.f_unico):
                 w.configure(wraplength=nuevo - self.px(56))
             self.f_nombre.configure(wraplength=nuevo - self.px(140))
+
+    def otra_altura(self, alto):
+        if alto != self.alto_ficha:
+            self.alto_ficha = alto
+            if self.actual:
+                self.after_idle(self.ajustar_ficha)
 
     def rueda(self, ev):
         if self.alto_lista > self.lienzo.winfo_height() and ev.widget.winfo_toplevel() is self:
@@ -558,7 +579,25 @@ class Ventana(tk.Tk):
             self.f_motivo.pack(side="bottom", anchor="w", pady=(0, px(8)), after=self.f_versiones)
         else:
             self.f_motivo.pack_forget()
-        self.f_versiones.configure(text="\n".join(lineas))
+        self.datos_ficha = "\n".join(lineas)
+        self.ajustar_ficha()
+
+    def ajustar_ficha(self):
+        """Si falta alto, se va quitando lo menos importante: elegir cómo ponerlo y los avisos se ven siempre."""
+        px, notas = self.px, [o[3] for o in self.opciones.values()]
+        self.f_consejo.pack(anchor="w", pady=(px(10), 0), after=self.f_explica)
+        self.f_modo.pack_configure(pady=(px(22), 0))
+        self.f_versiones.configure(text=self.datos_ficha)
+        for nota in notas:
+            nota.grid()
+        for quitar in (self.f_consejo.pack_forget, lambda: self.f_modo.pack_configure(pady=(px(10), 0)),
+                       lambda: [nota.grid_remove() for nota in notas],
+                       lambda: self.f_versiones.configure(text=self.datos_ficha.split("\n")[0]), None):
+            self.update_idletasks()
+            if quitar is None or all(not w.winfo_manager() or w.winfo_height() >= w.winfo_reqheight()
+                                     for w in (self.f_modo, self.btn_bajar)):
+                break
+            quitar()
 
     def abrir_web(self):
         webbrowser.open(self.por_nombre[self.actual]["web"])
@@ -766,7 +805,7 @@ class Ventana(tk.Tk):
                  lambda elegidos: self.trabajar_ajustes(modo, elegidos, mensaje))
 
     def trabajar_ajustes(self, modo, nombres, mensaje):
-        self.modo = modo
+        self.modo, self.apartados = modo, []
         self.mensaje(mensaje, "texto")
 
         def hilo():
@@ -774,8 +813,8 @@ class Ventana(tk.Tk):
                 if self.parar:
                     break
                 try:
-                    if getattr(self.ajustes, modo)(n) is not False:
-                        self.cola.put((modo, n, ""))
+                    if (res := getattr(self.ajustes, modo)(n)) is not False:
+                        self.cola.put((modo, n, res if res == "apartado" else ""))
                 except (Fallo, OSError, ValueError) as e:
                     self.cola.put(("fallo", n, str(e)))
         self.empezar(hilo, len(nombres))
@@ -807,7 +846,8 @@ class Ventana(tk.Tk):
             self.elegir(n)
             self.poner_estado(n, "Instalando…", "claro")
             con_instalador = self.por_nombre[n]["tipo"] in ("instalador", "github") and self.clave(n) == n
-            self.mensaje(f"{detalle}: {n}. " + ("Se abre su instalador; cuando lo cierres, sigue el próximo."
+            self.mensaje(f"{detalle}: {n}. " + ("Se abre su instalador; al cerrarlo, sigue el próximo. Si al final ofrece abrir el programa, "
+                                                "quita esa marca."
                                                 if con_instalador else "Copiando…"), "texto")
         elif que == "bajando":
             self.poner_estado(n, "Descargando…", "claro")
@@ -823,6 +863,9 @@ class Ventana(tk.Tk):
                 self.nuevos = getattr(self, "nuevos", 0) + (que == "nuevo")
                 if que == "instalado":
                     self.instalados.append(n)
+                    self.marcas[n] = False      # los demás se quedan como los dejó el usuario
+                if detalle == "apartado":
+                    self.apartados.append(n)
                 self.poner_estado(n, {"nuevo": "Actualizado", "instalado": "Hecho", "guardar": "Copia guardada",
                                       "recuperar": "Configuración puesta"}.get(que, "Al día"),
                                   "sec" if que in ("aldia", "igual") else "ok")
@@ -842,7 +885,7 @@ class Ventana(tk.Tk):
             return self.novedades.terminar(self.pendientes) if self.novedades.winfo_exists() else self.volver()
         if self.modo == "anadir":
             self.rehacer_lista(self.anadidos[0] if self.anadidos else None)
-        self.refrescar(marcar=self.modo in ("actualizar", "instalar"))
+        self.refrescar(marcar=self.modo == "actualizar")
         self.contar()
         n = self.hechos - len(self.fallos)
         if self.modo == "actualizar":
@@ -857,7 +900,10 @@ class Ventana(tk.Tk):
         elif self.modo == "guardar":
             bien = f"Copia guardada en el kit: la configuración de {n} programa{'s' * (n != 1)}, sin contraseñas." if n else ""
         elif self.modo == "recuperar":
-            bien = f"Configuración puesta en {n} programa{'s' * (n != 1)}. La que tenían está en Programas, «_Ajustes anteriores»." if n else ""
+            bien = f"Configuración puesta en {n} programa{'s' * (n != 1)}." if n else ""
+            if self.apartados:
+                bien += (f" La que tenía{'n' * (len(self.apartados) > 1)} {', '.join(self.apartados)} está en Programas, "
+                         "«_Ajustes anteriores».")
         else:
             bien = {0: "", 1: "Un programa puesto."}.get(n, f"{n} programas puestos.")
         if self.parar:
