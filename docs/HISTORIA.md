@@ -97,12 +97,29 @@ Entraron otros cinco, casi todos cosas que ya usaba y no estaban en el kit. La d
 - **Grupo «Programar»:** Python deja «Lo básico», donde poca gente lo echaría en falta.
 - **Filas más estrechas:** «Libre Hardware Monitor» es un nombre tan largo que quitaba una columna entera. Ahora caben las mismas columnas que antes.
 
+## La 4.0 que no salió
+
+El 30 de diciembre se descartó una función que ya estaba programada: **guardar los drivers del PC antes de reinstalar y ponerlos después, sin internet.** La idea venía de algo que me pasó: instalar Windows y quedarme sin wifi.
+
+Funcionaba en las pruebas, aunque nunca se llegó a poner un driver de verdad con ella. Antes de dar ese paso me pregunté si merecía la pena:
+
+- **Sirve en pocos casos.** En mi propio PC, Windows ya trae un driver para el wifi y otro para la red por cable. De las piezas que se miraron, solo el Bluetooth se quedaría sin ninguno.
+- **Toca una parte delicada de Windows,** y eso pide más pruebas de las que justifica un caso tan concreto.
+
+No me convenció y se quedó fuera. La versión publicada sigue siendo la 3.4.
+
 ## Lo que se quedó fuera, y por qué
 
+- **Drivers.** Se programó y se descartó, como se cuenta arriba.
 - **Docker y servidores.** Se planteó dos veces. Quien reinstala su PC no busca contenedores: sería otra aplicación.
 - **Perfiles** («PC de casa», «PC del trabajo»). No resolvían un problema que tuviera.
 - **Limpiadores y «optimizadores».** Pesan y se alejan de para qué sirve esto.
 
 ## Lo que falta por comprobar
 
-El kit se ha probado con instaladores de prueba y descargas reales, pero todavía no en un Windows recién instalado de verdad.
+**Comprobado el 30 de diciembre:** instalar un programa real desde la ventana. Fue 7-Zip: Windows registró la instalación sin errores, el programa funciona y el kit lo da por puesto.
+
+**Sin comprobar todavía:**
+
+- Poner la configuración guardada en un PC de verdad. Solo se ha hecho en pruebas.
+- Usar el kit entero en un Windows recién instalado.
